@@ -95,8 +95,11 @@ bool Smtc::init(void*) {
     // A command posts its action to the UI thread; `self` may be gone by then (alive), the callback may be unset.
     auto add = [&](MPRemoteCommand* command, const char* name, std::function<void(MPRemoteCommandEvent*)> action) {
         command.enabled = YES;
+        // The block's own copy: inside this [&] lambda `alive` is a C++ reference to init()'s local, and a block
+        // captures a reference as a reference, not the object (it dangled once init() returned: a crash on F8).
+        std::shared_ptr<std::atomic<bool>> live = alive;
         id token = [command addTargetWithHandler:^MPRemoteCommandHandlerStatus(MPRemoteCommandEvent* event) {
-            if (!alive->load()) return MPRemoteCommandHandlerStatusCommandFailed;
+            if (!live->load()) return MPRemoteCommandHandlerStatusCommandFailed;
             ST_LOG_DEBUG(kTag, "command {}", name);
             action(event);
             return MPRemoteCommandHandlerStatusSuccess;
