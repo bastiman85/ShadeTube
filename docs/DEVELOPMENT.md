@@ -85,6 +85,21 @@ downloads in the Music folder's `ShadeTube`, sockets and locks in `$XDG_RUNTIME_
 `/mnt/c` (much slower); WSLg plays sound on the Windows speakers, so test programs that play audio run with the null
 backend or at volume 0.
 
+### macOS (experimental)
+
+The macOS build reuses the Linux sources (GLib, GTK 4, cairo / Pango, FFmpeg, curl, OpenSSL from Homebrew) with a
+few macOS files: `LoginWindow_mac.mm` (WKWebView instead of WebKitGTK), CoreAudio output through miniaudio, and
+`src/compat/mac/MacCompat.h` (force-included on macOS only) mapping the handful of glibc names to Darwin's. Not done
+yet: song recognition capture, the headphone / call watcher, Now Playing / media keys (MPRIS), the tray, a
+self-contained signed `.app`.
+
+```sh
+brew install ninja pkgconf glib libsecret curl openssl@3 ffmpeg gtk4 librsvg icu4c webp jpeg-turbo libpng \
+    cairo pango harfbuzz fontconfig gdk-pixbuf
+./build-mac.sh Debug                                  # -> build/mac-debug/bin/shadetube
+packaging/macos/make-app.sh build/mac-debug           # -> build/mac-debug/ShadeTube.app (dev: links Homebrew)
+```
+
 ## 2. Repository layout
 
 ```
