@@ -93,10 +93,11 @@ bool Smtc::init(void*) {
     MPRemoteCommandCenter* cc = [MPRemoteCommandCenter sharedCommandCenter];
     auto alive = d.alive;
     // A command posts its action to the UI thread; `self` may be gone by then (alive), the callback may be unset.
-    auto add = [&](MPRemoteCommand* command, std::function<void(MPRemoteCommandEvent*)> action) {
+    auto add = [&](MPRemoteCommand* command, const char* name, std::function<void(MPRemoteCommandEvent*)> action) {
         command.enabled = YES;
         id token = [command addTargetWithHandler:^MPRemoteCommandHandlerStatus(MPRemoteCommandEvent* event) {
             if (!alive->load()) return MPRemoteCommandHandlerStatusCommandFailed;
+            ST_LOG_DEBUG(kTag, "command {}", name);
             action(event);
             return MPRemoteCommandHandlerStatusSuccess;
         }];
@@ -109,29 +110,29 @@ bool Smtc::init(void*) {
             });
         };
     };
-    add(cc.playCommand, button(Button::Play));
-    add(cc.pauseCommand, button(Button::Pause));
-    add(cc.stopCommand, button(Button::Stop));
-    add(cc.nextTrackCommand, button(Button::Next));
-    add(cc.previousTrackCommand, button(Button::Previous));
-    add(cc.togglePlayPauseCommand, [this, alive](MPRemoteCommandEvent*) {
+    add(cc.playCommand, "play", button(Button::Play));
+    add(cc.pauseCommand, "pause", button(Button::Pause));
+    add(cc.stopCommand, "stop", button(Button::Stop));
+    add(cc.nextTrackCommand, "next", button(Button::Next));
+    add(cc.previousTrackCommand, "previous", button(Button::Previous));
+    add(cc.togglePlayPauseCommand, "toggle", [this, alive](MPRemoteCommandEvent*) {
         Dispatcher::post([this, alive] {
             if (alive->load() && onButton) onButton(impl_->playing ? Button::Pause : Button::Play);
         });
     });
-    add(cc.changePlaybackPositionCommand, [this, alive](MPRemoteCommandEvent* e) {
+    add(cc.changePlaybackPositionCommand, "seek", [this, alive](MPRemoteCommandEvent* e) {
         const auto ms = static_cast<int64_t>(std::llround(((MPChangePlaybackPositionCommandEvent*)e).positionTime * 1000.0));
         Dispatcher::post([this, alive, ms] {
             if (alive->load() && onSeek) onSeek(ms);
         });
     });
-    add(cc.changeShuffleModeCommand, [this, alive](MPRemoteCommandEvent* e) {
+    add(cc.changeShuffleModeCommand, "shuffle", [this, alive](MPRemoteCommandEvent* e) {
         const bool on = ((MPChangeShuffleModeCommandEvent*)e).shuffleType != MPShuffleTypeOff;
         Dispatcher::post([this, alive, on] {
             if (alive->load() && onShuffle) onShuffle(on);
         });
     });
-    add(cc.changeRepeatModeCommand, [this, alive](MPRemoteCommandEvent* e) {
+    add(cc.changeRepeatModeCommand, "repeat", [this, alive](MPRemoteCommandEvent* e) {
         const MPRepeatType r = ((MPChangeRepeatModeCommandEvent*)e).repeatType;
         const Loop loop = r == MPRepeatTypeOne ? Loop::Track : r == MPRepeatTypeAll ? Loop::Playlist : Loop::None;
         Dispatcher::post([this, alive, loop] {
