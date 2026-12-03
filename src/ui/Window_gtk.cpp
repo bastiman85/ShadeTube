@@ -878,6 +878,10 @@ struct WindowGtkAccess {
         noteModifiers(state);
         // While the input method composes, its keys are its own.
         if (g.preediting && g.im && ev && gtk_im_context_filter_keypress(g.im, ev)) return TRUE;
+#ifdef __APPLE__
+        // macOS: GTK takes the key events before AppKit, so the menu bar's shortcuts (⌘Q, ⌘,, ⌘H, ⌘M) are asked here.
+        if ((state & GDK_META_MASK) && mac::performMenuKeyEquivalent(keyval, state)) return TRUE;
+#endif
         GdkDisplay* display = g.window ? gtk_widget_get_display(g.window) : gdk_display_get_default();
         const guint layout = ev ? gdk_key_event_get_layout(ev) : 0;
         g_layout = layout;

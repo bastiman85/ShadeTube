@@ -32,4 +32,20 @@ bool showTrafficLights(GdkSurface* surface) {
     return true;
 }
 
+bool performMenuKeyEquivalent(unsigned keyval, GdkModifierType state) {
+    NSMenu* menu = NSApp.mainMenu;
+    const gunichar ch = gdk_keyval_to_unicode(gdk_keyval_to_lower(keyval));
+    if (!menu || !ch) return false;
+    NSEventModifierFlags flags = NSEventModifierFlagCommand;
+    if (state & GDK_SHIFT_MASK) flags |= NSEventModifierFlagShift;
+    if (state & GDK_ALT_MASK) flags |= NSEventModifierFlagOption;
+    if (state & GDK_CONTROL_MASK) flags |= NSEventModifierFlagControl;
+    const unichar c = static_cast<unichar>(ch);
+    NSString* chars = [NSString stringWithCharacters:&c length:1];
+    NSEvent* ev = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:flags timestamp:0
+                               windowNumber:NSApp.keyWindow.windowNumber context:nil characters:chars
+                charactersIgnoringModifiers:chars isARepeat:NO keyCode:0];
+    return ev && [menu performKeyEquivalent:ev];
+}
+
 } // namespace st::ui::mac

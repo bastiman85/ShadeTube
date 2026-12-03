@@ -55,7 +55,7 @@ void installMenu() {
         NSEventModifierFlagCommand | NSEventModifierFlagOption;
     item(app, @"Show All", @selector(unhideAllApplications:), @"", NSApp);
     [app addItem:[NSMenuItem separatorItem]];
-    item(app, [ns(tr(L"Çıkış")) stringByAppendingString:@" ShadeTube"], @selector(quit:), @"q", g_target);
+    item(app, @"Quit ShadeTube", @selector(quit:), @"q", g_target);   // the macOS name, not "Çıkış" ("Exit")
     appItem.submenu = app;
     [bar addItem:appItem];
 

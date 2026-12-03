@@ -12,5 +12,9 @@ inline constexpr float kTrafficLightsWidth = 78.f;
 // NSWindow (yet).
 bool showTrafficLights(GdkSurface* surface);
 
+// A ⌘ key press GTK received: the menu bar item with that key equivalent runs (GTK reads key events before AppKit, so
+// the menus never see them). True when an item took it.
+bool performMenuKeyEquivalent(unsigned keyval, GdkModifierType state);
+
 } // namespace st::ui::mac
 #endif
