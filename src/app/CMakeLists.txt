@@ -268,11 +268,13 @@ else()
     if(ST_MAC)
         # macOS: no WebKitGTK; the Spotify login window is an NSWindow + WKWebView.
         get_target_property(_st_app_sources ShadeTube SOURCES)
-        list(REMOVE_ITEM _st_app_sources LoginWindow_linux.cpp Smtc_linux.cpp)
+        list(REMOVE_ITEM _st_app_sources LoginWindow_linux.cpp Smtc_linux.cpp Tray_linux.cpp StatusNotifier.h StatusNotifier_linux.cpp)
         set_target_properties(ShadeTube PROPERTIES SOURCES "${_st_app_sources}")
-        # Now Playing + media keys (MediaPlayer) instead of MPRIS (D-Bus).
-        target_sources(ShadeTube PRIVATE LoginWindow_mac.mm Smtc_mac.mm)
-        set_source_files_properties(LoginWindow_mac.mm Smtc_mac.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+        # Now Playing + media keys (MediaPlayer) instead of MPRIS, the menu bar icon (NSStatusItem) instead of the
+        # StatusNotifierItem (both D-Bus), the menu bar's app menu (⌘Q).
+        set(_st_mac_sources LoginWindow_mac.mm Smtc_mac.mm Tray_mac.mm MacMenu.mm)
+        target_sources(ShadeTube PRIVATE ${_st_mac_sources} MacMenu.h)
+        set_source_files_properties(${_st_mac_sources} PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
         target_link_libraries(ShadeTube PRIVATE "-framework AppKit" "-framework WebKit" "-framework MediaPlayer")
         pkg_check_modules(ST_APP_DESKTOP REQUIRED IMPORTED_TARGET gtk4>=4.14 librsvg-2.0 gio-unix-2.0)
     else()
