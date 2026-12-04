@@ -1,0 +1,34 @@
+# Throwaway (fork only, not part of the PR): issue #17 step 1 on a clean runner, Homebrew moved away.
+name: macOS bundle try
+on:
+  push:
+    branches: [ci-try/issue17-step1]
+jobs:
+  bundle:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Homebrew packages
+        run: brew install ninja pkgconf glib libsecret curl openssl@3 ffmpeg gtk4 librsvg icu4c webp jpeg-turbo libpng cairo pango harfbuzz fontconfig gdk-pixbuf
+      - name: Build
+        run: ./build-mac.sh Release
+      - name: Bundle
+        run: packaging/macos/bundle-app.sh build/mac-release
+      - name: Check the files
+        run: packaging/macos/check-bundle.sh build/mac-release/ShadeTube.app
+      - name: Move Homebrew away
+        run: sudo mv /opt/homebrew /opt/homebrew-away && ! test -e /opt/homebrew && sw_vers
+      - name: Launch without Homebrew
+        run: packaging/macos/check-bundle.sh --launch build/mac-release/ShadeTube.app
+      - name: Collect the screenshot
+        if: always()
+        run: |
+          mkdir -p out
+          find "${TMPDIR:-/tmp}" /tmp -name screenshot.png -exec cp {} out/ \; 2>/dev/null || true
+          find "${TMPDIR:-/tmp}" /tmp -name stderr.log -exec sh -c 'grep -v "^dyld\[" "$1" > out/app-output.log' _ {} \; 2>/dev/null || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-bundle-try
+          path: out
