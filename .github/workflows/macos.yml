@@ -5,7 +5,7 @@ name: macOS
 
 on:
   push:
-    branches: [main]
+    branches: [main, ci-try/issue17-step2]   # ci-try: throwaway, fork only
     tags: ["v*"]
     paths: &code-paths
       - "src/**"
